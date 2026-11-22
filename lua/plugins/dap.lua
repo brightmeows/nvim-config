@@ -71,7 +71,7 @@ return {
       if codelldb then
         dap.adapters.codelldb = {
           type = "server",
-          host = "localhost",
+          host = "127.0.0.1",
           port = "${port}",
           executable = {
             command = codelldb,
@@ -108,7 +108,7 @@ return {
           if not dap.adapters[pwa_type] then
             dap.adapters[pwa_type] = {
               type = "server",
-              host = "localhost",
+              host = "127.0.0.1",
               port = "${port}",
               executable = {
                 command = js_debug,
