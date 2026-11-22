@@ -317,7 +317,13 @@ lang/json.lua、lang/yaml.lua、dap/core.lua、test/core.lua 移植。
 - [x] `rust`、`ron` parser 已装；headless 打开 `.rs` 可挂 rust-analyzer。
 - [x] DAP adapter 走 codelldb，`:RustLsp debuggables` 可用；Rust buffer 覆盖
   `<leader>cR` code action 与 `<leader>dr` debuggables。
-- [ ] TUI 实操：`:RustLsp runnables/testables/expandMacro`、断点调试。
+- [x] 实操（bms-lsp）：`:RustLsp testables` 列出 3 个测试与 `bms-lsp (all targets)`；
+  neotest 直跑 3 passed。
+- [x] 实操（bmsedit）：`:RustLsp runnables/debuggables` 列出 `run bmsedit` 等；
+  `expandMacro` 展开 `format!`；codelldb 断点命中 `reason=breakpoint`。
+- [x] 实操（bmsrs）：大仓索引完成后 `:RustLsp testables` 在 `bms/values` 与
+  `common/pipeline` 均列出测试；选中 `difficulty_valid_range` 跑出 1 passed。
+  首次空列表是索引未完成，不是配置问题。
 
 ### JS/TS
 
@@ -327,7 +333,10 @@ lang/json.lua、lang/yaml.lua、dap/core.lua、test/core.lua 移植。
 - [x] `jsonls`、`yamlls` 接 `SchemaStore.nvim`，`json5`、`css`、`scss` parser 已装。
 - [x] `js-debug-adapter` 配 `pwa-node`、`chrome`、`msedge` adapter 与 TS/JS 启动配置。
 - [x] `neotest-jest`、`neotest-vitest` 适配器加载；`<leader>t*` 可用。
-- [ ] TUI 实操：ESLint 诊断、Jest/Vitest 跑测试、断点调试。
+- [x] 实操（brightmeows.github.io）：vtsls 挂载；neotest-vitest 最近测试 1 passed
+  1 skipped；prettier 格式化通过；临时 ESLint 项目出 `no-unused-vars` 诊断；
+  项目本身用 oxlint，无 ESLint 依赖。
+- [ ] 实操：JS/TS 断点调试；Jest 项目未覆盖（适配器已加载，0 tests）。
 
 ### C/C++
 
@@ -340,7 +349,10 @@ lang/json.lua、lang/yaml.lua、dap/core.lua、test/core.lua 移植。
   项目加载。
 - [x] `cmake_lint` 与 `cmake_format` 使用系统 `cmake-lint`、`cmake-format`
   （cmakelang 包）；Mason 的 cmakelang/cmakelint 在当前 PyPI 源不可用。
-- [ ] TUI 实操：CMake 构建、调试、源/头切换。
+- [x] 实操（BeAtBench）：clangd 挂载 cpp parser；`ClangdSwitchSourceHeader` 从
+  AudioEngine.cpp 切到 AudioEngine.hpp；CMake configure/build `beatbench-cli` 成功；
+  cmake_format/cmake_lint 在副本上工作。
+- [ ] 实操：C/C++ 断点调试未做。
 
 ### 闸门
 
@@ -352,4 +364,11 @@ lang/json.lua、lang/yaml.lua、dap/core.lua、test/core.lua 移植。
 - [x] headless LSP 挂载：vtsls、eslint、jsonls、yamlls、clangd、neocmake、
   rust-analyzer、crates.nvim。
 - [x] DAP adapter：codelldb、pwa-node；neotest adapter：rustaceanvim、jest、vitest。
-- [ ] TUI 实操与 CI 首绿（待推送）。
+- [x] codelldb 断点实测命中，`reason=breakpoint`。
+- [ ] CI 首绿（待推送）。
+
+### 验收修正
+
+- codelldb adapter 的 host 从 `localhost` 改为 `127.0.0.1`；本机 `localhost` 先解析
+  到 `::1`，导致 `ECONNREFUSED`。
+- conform 格式化超时从 3s 放宽到 10s；prettier 冷启动实测超过 3s。
