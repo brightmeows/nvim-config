@@ -11,7 +11,7 @@ return {
     {
       "<leader>cF",
       function()
-        require("conform").format({ formatters = { "injected" }, timeout_ms = 3000 })
+        require("conform").format({ formatters = { "injected" }, timeout_ms = 10000 })
       end,
       mode = { "n", "x" },
       desc = "Format Injected Langs",
@@ -44,7 +44,7 @@ return {
   config = function()
     local opts = {
       default_format_opts = {
-        timeout_ms = 3000,
+        timeout_ms = 10000,
         async = false,
         quiet = false,
         lsp_format = "fallback",
