@@ -25,6 +25,12 @@ local function cmd_available(name)
   return true
 end
 
+local blocked = {
+  rust_analyzer = "rustaceanvim",
+  ts_ls = "vtsls",
+  tsserver = "vtsls",
+}
+
 ---@param picker snacks.Picker
 ---@param item? snacks.picker.lsp.config.Item
 local function lsp_toggle(picker, item)
@@ -32,6 +38,10 @@ local function lsp_toggle(picker, item)
     return
   end
   local enable = not vim.lsp.is_enabled(item.name)
+  if enable and blocked[item.name] then
+    Snacks.notify.warn(("`%s` 由 %s 接管，不再单独启用。"):format(item.name, blocked[item.name]))
+    return
+  end
   if enable and not cmd_available(item.name) then
     Snacks.notify.warn(("`%s` 的可执行文件不在 PATH，启动会失败。"):format(item.name))
     return
@@ -96,7 +106,7 @@ return {
     keys = { { "<leader>cm", "<cmd>Mason<cr>", desc = "Mason" } },
     build = ":MasonUpdate",
     opts = {
-      ensure_installed = { "stylua", "shfmt" },
+      ensure_installed = { "stylua", "shfmt", "prettier", "codelldb", "js-debug-adapter" },
     },
     config = function(_, opts)
       require("mason").setup(opts)
@@ -282,7 +292,7 @@ return {
         },
       })
 
-      -- 逐 server 配置：servers 表是默认候选集，lua_ls 始终启用，其余按可用性过滤
+      -- 逐 server 配置：mason 映射内的 server 始终启用，其余按可用性过滤
       local servers = {
         lua_ls = {
           settings = {
@@ -302,22 +312,150 @@ return {
             },
           },
         },
-        rust_analyzer = {},
-        clangd = {},
-        ts_ls = {},
+        vtsls = {
+          filetypes = {
+            "javascript",
+            "javascriptreact",
+            "javascript.jsx",
+            "typescript",
+            "typescriptreact",
+            "typescript.tsx",
+          },
+          settings = {
+            complete_function_calls = true,
+            vtsls = {
+              enableMoveToFileCodeAction = true,
+              autoUseWorkspaceTsdk = true,
+              experimental = {
+                maxInlayHintLength = 30,
+                completion = { enableServerSideFuzzyMatch = true },
+              },
+            },
+            typescript = {
+              updateImportsOnFileMove = { enabled = "always" },
+              suggest = { completeFunctionCalls = true },
+              inlayHints = {
+                enumMemberValues = { enabled = true },
+                functionLikeReturnTypes = { enabled = true },
+                parameterNames = { enabled = "literals" },
+                parameterTypes = { enabled = true },
+                propertyDeclarationTypes = { enabled = true },
+                variableTypes = { enabled = false },
+              },
+            },
+          },
+        },
+        eslint = {
+          settings = {
+            workingDirectories = { mode = "auto" },
+            format = false,
+          },
+        },
+        jsonls = {
+          before_init = function(_, new_config)
+            new_config.settings.json.schemas = new_config.settings.json.schemas or {}
+            vim.list_extend(new_config.settings.json.schemas, require("schemastore").json.schemas())
+          end,
+          settings = {
+            json = {
+              format = { enable = true },
+              validate = { enable = true },
+            },
+          },
+        },
+        yamlls = {
+          capabilities = {
+            textDocument = {
+              foldingRange = {
+                dynamicRegistration = false,
+                lineFoldingOnly = true,
+              },
+            },
+          },
+          before_init = function(_, new_config)
+            new_config.settings.yaml.schemas = vim.tbl_deep_extend(
+              "force",
+              new_config.settings.yaml.schemas or {},
+              require("schemastore").yaml.schemas()
+            )
+          end,
+          settings = {
+            redhat = { telemetry = { enabled = false } },
+            yaml = {
+              keyOrdering = false,
+              format = { enable = true },
+              validate = true,
+              schemaStore = {
+                enable = false,
+                url = "",
+              },
+            },
+          },
+        },
+        clangd = {
+          cmd = {
+            "clangd",
+            "--background-index",
+            "--clang-tidy",
+            "--header-insertion=iwyu",
+            "--completion-style=detailed",
+            "--function-arg-placeholders",
+            "--fallback-style=llvm",
+          },
+          root_markers = {
+            "compile_commands.json",
+            "compile_flags.txt",
+            "configure.ac",
+            "Makefile",
+            "configure.in",
+            "config.h.in",
+            "meson.build",
+            "meson_options.txt",
+            "build.ninja",
+            ".git",
+          },
+          capabilities = { offsetEncoding = { "utf-16" } },
+          init_options = {
+            usePlaceholders = true,
+            completeUnimported = true,
+            clangdFileStatus = true,
+          },
+        },
+        neocmake = {},
         bashls = {},
         marksman = {},
       }
 
+      local mason_map = {}
+      local ok_mason, mappings = pcall(function()
+        return require("mason-lspconfig.mappings").get_mason_map().lspconfig_to_package
+      end)
+      if ok_mason then
+        mason_map = mappings
+      end
+
       for server, sopts in pairs(servers) do
         vim.lsp.config(server, sopts)
-        if server == "lua_ls" or cmd_available(server) then
+        if mason_map[server] or cmd_available(server) then
           vim.lsp.enable(server)
         end
       end
 
+      vim.api.nvim_create_autocmd("LspAttach", {
+        group = vim.api.nvim_create_augroup("meow_clangd_keys", { clear = true }),
+        callback = function(ev)
+          local client = vim.lsp.get_client_by_id(ev.data.client_id)
+          if client and client.name == "clangd" then
+            vim.keymap.set("n", "<leader>ch", "<cmd>ClangdSwitchSourceHeader<cr>", {
+              buffer = ev.buf,
+              desc = "Switch Source/Header (C/C++)",
+            })
+          end
+        end,
+      })
+
       require("mason-lspconfig").setup({
-        ensure_installed = { "lua_ls" },
+        ensure_installed = { "lua_ls", "vtsls", "eslint", "jsonls", "yamlls" },
         automatic_enable = false,
       })
 

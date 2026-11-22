@@ -79,8 +79,8 @@ docs/acceptance.md  行为验收清单
 
 ## 自增功能
 
-在 LazyVim 16.0 基线之外新增，验收记录在 `docs/acceptance.md` 第十六节（保留差异）
-与第十九节（自增功能）：
+在 LazyVim 16.0 基线之外新增，验收记录在 `docs/acceptance.md` 第十六节（保留差异）、
+第十九节（自增功能）与第二十节（语言栈）：
 
 - `<leader>cs` / `<leader>cO` / `<leader>cT`：outline 开关与聚焦、trouble symbols
 - `<leader>sA` / `<leader>sI` / `<leader>sP`：项目 API 符号、LSP 声明、picker 总入口
@@ -89,6 +89,16 @@ docs/acceptance.md  行为验收清单
 - `<leader>gv` / `<leader>gV` / `<leader>gT` / `<leader>gO` / `<leader>gw` / `<leader>gC`：
   diff、文件历史、toggle 与日志、工作树概览、git 分支
 - `<leader>gW` / `<leader>uB`：切换工作树 cwd、行 blame 开关
+
+## 语言支持
+
+- Rust：`rustaceanvim` 接管 `rust-analyzer`，`crates.nvim` 管 Cargo.toml；
+  Rust buffer 里 `<leader>cR` code action、`<leader>dr` debuggables。
+- JS/TS：`vtsls`、`eslint`、`prettier`、`jsonls`/`yamlls` schema；
+  `<leader>d*` 调试，`<leader>t*` 测试（Jest/Vitest）。
+- C/C++：clangd 参数与 `clangd_extensions`，`<leader>ch` 切源/头；`neocmake`
+  （需 `neocmakelsp`）、`cmake-tools`、`cmake-lint`/`cmake-format`。
+- 共用：`<leader>d*` DAP，`<leader>t*` neotest；验收见 acceptance 第二十节。
 
 ## Omarchy 主题耦合
 

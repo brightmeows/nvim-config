@@ -8,6 +8,7 @@ return {
       -- Event to trigger linters
       events = { "BufWritePost", "BufReadPost", "InsertLeave" },
       linters_by_ft = {
+        cmake = { "cmake_lint" },
         fish = { "fish" },
       },
       linters = {},

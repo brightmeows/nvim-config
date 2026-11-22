@@ -29,6 +29,21 @@ function M.is_win()
   return vim.uv.os_uname().sysname:find("Windows") ~= nil
 end
 
+--- 查找 Mason 包提供的可执行文件。Mason 懒加载时 PATH 还没注入，先查固定
+--- bin 目录，再退回 PATH。
+---@param name string
+---@return string?
+function M.mason_bin(name)
+  local base = vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "bin", name)
+  for _, candidate in ipairs({ base, base .. ".exe", base .. ".cmd" }) do
+    if vim.fn.executable(candidate) == 1 then
+      return candidate
+    end
+  end
+  local found = vim.fn.exepath(name)
+  return found ~= "" and found or nil
+end
+
 --- spec 中存在的插件（查 spec 而非加载态；行为源：LazyVim util/init.lua M.has）。
 ---@param plugin string
 ---@return boolean

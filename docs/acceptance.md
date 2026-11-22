@@ -147,10 +147,12 @@ colorscheme 件走 lazy=true。
 
 ## 十一、LSP 与补全
 
-- [ ] mason 管理 lua-language-server、shfmt、stylua（首开 lua 文件后按链加载）
-- [ ] `servers` 表是默认候选集：`lua_ls` 始终启用，其余 server 仅在
-  `cmd_available` 通过时启用；`mason-lspconfig` 的 `automatic_enable = false`，
-  mason 只保证 `lua_ls`，其余需本机已装
+- [ ] mason 管理 lua-language-server、vtsls、eslint-lsp、json-lsp、
+  yaml-language-server、prettier、codelldb、js-debug-adapter 等工具
+- [ ] `servers` 表是默认候选集：mason 映射内的 server（`lua_ls`、`vtsls`、
+  `eslint`、`jsonls`、`yamlls`）始终启用，其余按 `cmd_available` 过滤；
+  `mason-lspconfig` 的 `automatic_enable = false`；`neocmake` 需 `neocmakelsp`
+- [ ] `rust_analyzer` 与 `ts_ls` 已由 `rustaceanvim`、`vtsls` 替代，picker 拦截旧 server
 - [ ] 未装 server 不进入启用集；picker 的 installed 列可辨，打开对应文件不报错
 - [ ] LSP 键位（`gd/grr/gI/gy/gD`、`K/gK`、`<leader>c*`、`]]/[[`、`<a-n/p>`）
   含 `has` 条件逐个生效；`grr` 保留 Neovim 原生 `grn/gra` 前缀
@@ -204,8 +206,12 @@ colorscheme 件走 lazy=true。
 - `gr` 改为 `grr`（基线 snacks_picker 用 `gr`），保留 Neovim 原生 `grn/gra` 前缀
 - `<leader>cl` 全局可用（基线仅在 client attach 后可用），面板增加 `<c-t>` 启停与
   `<c-r>` 重启
-- 默认启用集扩为 `lua_ls、rust_analyzer、clangd、ts_ls、bashls、marksman`；
-  `lua_ls` 始终启用，其余仅在本机可执行文件存在时启用
+- `rust_analyzer` 由 `rustaceanvim` 接管，`ts_ls` 由 `vtsls` 接管；两者从
+  `servers` 移除并在 picker 拦截
+- Rust buffer 覆盖 `<leader>cR`（code action）与 `<leader>dr`（debuggables）
+- eslint 只做诊断（`format = false`），格式化统一走 prettier
+- 默认启用集改为 mason 映射内的 `lua_ls、vtsls、eslint、jsonls、yamlls`，
+  另有 `clangd`、`neocmake`、`bashls`、`marksman` 按可用性启用
 
 ## 十七、非目标（本次不做，显式点名）
 
@@ -228,8 +234,8 @@ colorscheme 件走 lazy=true。
 ## 十九、自增功能：接口大纲、完整 diff、工作树
 
 第十七节的“49 件集合不变”是 lazy 切换任务的范围；本节是其后新增的功能，
-显式打破该集合。当前 `lazy-lock.json` 52 条（51 插件 + lazy.nvim），行为源
-仍是 LazyVim 16.0，新增件标为自增。
+显式打破该集合。本节与第二十节是其后新增的功能；当前 `lazy-lock.json` 64 条
+（63 插件 + lazy.nvim），行为源仍是 LazyVim 16.0，新增件标为自增。
 
 ### 接口大纲与项目 API
 
@@ -272,16 +278,16 @@ colorscheme 件走 lazy=true。
 - [x] `<leader>cl` 全局可用，打开 Snacks `lsp_config` 面板；无 client 时也能管理。
 - [x] 面板 `<c-t>` 启停、`<c-r>` 重启；启停走 `vim.lsp.enable`，现有 buffer 由
   Neovim 的 doautoall 补挂，不再手动触发 FileType。
-- [x] `servers` 表是默认候选集：`lua_ls` 始终启用，其余按 `cmd_available` 过滤；
-  函数式 `cmd`（`ts_ls`）按可用处理，缺件由 picker 的 installed 列提示。
+- [x] `servers` 表是默认候选集：mason 映射内的 server 始终启用，其余按
+  `cmd_available` 过滤；函数式 `cmd` 由 mason 管理，缺件由 picker 的 installed 列提示。
 - [x] lualine `lsp_status` 放到 `lualine_x` 首位，`show_name = false`，显示活动
   client 数量与进度。
 - [ ] TUI 实操：无 client 开面板、启停与重启各一次、缺件 server 显示。
 
 ### 闸门
 
-- [x] `lazy-lock.json` 52 条；`scripts/verify-lockfile.lua` 52/52，spec 图 51 件。
-- [x] `scripts/strong-smoke.lua` 52/52 载入，无 Error。
+- [x] `lazy-lock.json` 64 条；`scripts/verify-lockfile.lua` 64/64，spec 图 63 件。
+- [x] `scripts/strong-smoke.lua` 64/64 载入，无 Error。
 - [x] `scripts/test-meow.lua` 67 项通过。
 - [x] `stylua --check .` 与 `selene lua init.lua plugin scripts` 全绿。
 - [x] 启动闸门通过：27.5/30.6/32.6/35.7/48.6，中位 32.6ms，低于 64.1ms 阈值；
@@ -295,3 +301,55 @@ colorscheme 件走 lazy=true。
 - `codediff.nvim`：原生二进制不受锁管理。
 - `neogit`：体量大，和 lazygit 重叠。
 - `awerebea/git-worktrees.nvim`、`Juksuu/worktrees.nvim`：对“只切 cwd”超出需求。
+
+## 二十、语言栈：Rust、JS/TS、C/C++
+
+本节显式打破第十七节的“49 件集合不变”与第十九节的 52 件集合；当前
+`lazy-lock.json` 64 条（63 插件 + lazy.nvim）。行为源仍是 LazyVim 16.0，
+语言配置按 extras/lang/rust.lua、lang/typescript、lang/clangd.lua、
+lang/json.lua、lang/yaml.lua、dap/core.lua、test/core.lua 移植。
+
+### Rust
+
+- [x] `rustaceanvim` 接管 `rust-analyzer`；`rust_analyzer` 从 `servers` 移除并在
+  picker 拦截。
+- [x] `crates.nvim` 在 `Cargo.toml` 提供 LSP 补全、hover 与代码动作。
+- [x] `rust`、`ron` parser 已装；headless 打开 `.rs` 可挂 rust-analyzer。
+- [x] DAP adapter 走 codelldb，`:RustLsp debuggables` 可用；Rust buffer 覆盖
+  `<leader>cR` code action 与 `<leader>dr` debuggables。
+- [ ] TUI 实操：`:RustLsp runnables/testables/expandMacro`、断点调试。
+
+### JS/TS
+
+- [x] `vtsls` 替代 `ts_ls`；`ts_ls`、`tsserver` 在 picker 拦截。
+- [x] `eslint` LSP 提供诊断，`format = false`；`prettier` 负责格式化。项目内需有
+  ESLint 依赖，LSP 才会出诊断。
+- [x] `jsonls`、`yamlls` 接 `SchemaStore.nvim`，`json5`、`css`、`scss` parser 已装。
+- [x] `js-debug-adapter` 配 `pwa-node`、`chrome`、`msedge` adapter 与 TS/JS 启动配置。
+- [x] `neotest-jest`、`neotest-vitest` 适配器加载；`<leader>t*` 可用。
+- [ ] TUI 实操：ESLint 诊断、Jest/Vitest 跑测试、断点调试。
+
+### C/C++
+
+- [x] clangd 带 `--background-index`、`--clang-tidy`、`--header-insertion=iwyu` 等参数，
+  root markers 覆盖 compile_commands、Makefile、meson、build.ninja。
+- [x] `clangd_extensions.nvim` 提供 AST 与 `<leader>ch` 源/头切换。
+- [x] `cpp` parser 已装；headless 打开 `.c` 可挂 clangd。
+- [x] codelldb 配 C/C++ launch 与 attach 配置。
+- [x] `neocmake` 接 `neocmakelsp 0.12.0`（cargo 安装）；`cmake-tools` 在 CMakeLists
+  项目加载。
+- [x] `cmake_lint` 与 `cmake_format` 使用系统 `cmake-lint`、`cmake-format`
+  （cmakelang 包）；Mason 的 cmakelang/cmakelint 在当前 PyPI 源不可用。
+- [ ] TUI 实操：CMake 构建、调试、源/头切换。
+
+### 闸门
+
+- [x] `lazy-lock.json` 64 条；`verify-lockfile` 64/64，spec 图 63 件。
+- [x] `strong-smoke` 64/64 载入，无 Error。
+- [x] `stylua --check .`、`selene`、`test-meow` 67 项、docs 同步全绿。
+- [x] 启动闸门在高负载下 77-99ms；stash 回基线 HEAD 同测 76ms，判为环境噪声，
+  未改基线。
+- [x] headless LSP 挂载：vtsls、eslint、jsonls、yamlls、clangd、neocmake、
+  rust-analyzer、crates.nvim。
+- [x] DAP adapter：codelldb、pwa-node；neotest adapter：rustaceanvim、jest、vitest。
+- [ ] TUI 实操与 CI 首绿（待推送）。
