@@ -365,7 +365,7 @@ lang/json.lua、lang/yaml.lua、dap/core.lua、test/core.lua 移植。
   rust-analyzer、crates.nvim。
 - [x] DAP adapter：codelldb、pwa-node；neotest adapter：rustaceanvim、jest、vitest。
 - [x] codelldb 断点实测命中，`reason=breakpoint`。
-- [ ] CI 首绿（待推送）。
+- [x] CI 首绿（run 45172778667）：lint、lockfile、docs、nightly、三平台 smoke 全绿。
 
 ### 验收修正
 
