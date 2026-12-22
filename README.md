@@ -45,13 +45,14 @@ nvim                          # 新机首启按锁装齐；已装件由对齐守
 
 ## 本地检查
 
-提交前钩子由 [pre-commit](https://pre-commit.com) 管理，定义在
-`.pre-commit-config.yaml`（`repo: local` 全本地脚本，与 CI lint 同源）。
+提交前钩子由 [prek](https://prek.j178.dev) 管理，定义在
+`prek.toml`（全本地脚本，与 CI lint 同源）。
 每台设备安装一次：
 
 ```bash
-sudo pacman -S pre-commit stylua selene   # Arch；其它平台用上游发布包 / pip
-cd ~/.config/nvim && pre-commit install -t pre-commit -t commit-msg -t pre-push
+uv tool install prek                      # 其它安装方式见 prek 文档
+sudo pacman -S stylua selene              # Arch；其它平台用上游发布包
+cd ~/.config/nvim && prek install -t pre-commit -t commit-msg -t pre-push
 ```
 
 钩子分三段：提交跑格式与静态检查，`commit-msg` 校验 Conventional Commits
@@ -60,7 +61,7 @@ cd ~/.config/nvim && pre-commit install -t pre-commit -t commit-msg -t pre-push
 启动耗时只在本机判定：`nvim -l scripts/startup-gate.lua`（加 `--update` 重定
 `scripts/startup-baseline.json`）。
 
-CI（GitHub Actions）以 `pre-commit run --all-files` 跑同一组 lint，另含
+CI（GitHub Actions）以 `prek run --all-files` 跑同一组 lint，另含
 三平台 headless 强测 smoke 与 meow 单元测试、lockfile 全新安装与逐 rev 校验、
 文档命令串同源检查，以及只报告不阻断的 nightly 矩阵。
 

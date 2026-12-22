@@ -1,0 +1,63 @@
+# Configuration file for `prek`, a git hook framework written in Rust.
+# See https://prek.j178.dev for more information.
+#:schema https://www.schemastore.org/prek.json
+
+fail_fast = true
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "stylua",
+    name = "stylua --check .",
+    entry = "stylua --check .",
+    language = "system",
+    stages = ["pre-commit"],
+    pass_filenames = false,
+    always_run = true
+  },
+  {
+    id = "selene",
+    name = "selene lua init.lua plugin scripts",
+    entry = "selene lua init.lua plugin scripts",
+    language = "system",
+    stages = ["pre-commit"],
+    pass_filenames = false,
+    always_run = true
+  },
+  {
+    id = "commit-msg",
+    name = "commit message 骨架",
+    entry = "nvim -l scripts/check-commit-msg.lua",
+    language = "system",
+    always_run = true,
+    stages = ["commit-msg"]
+  },
+  {
+    id = "smoke",
+    name = "strong smoke（自判）",
+    entry = "nvim --headless -c 'luafile scripts/strong-smoke.lua' -c 'qa!'",
+    language = "system",
+    pass_filenames = false,
+    always_run = true,
+    stages = ["pre-push"]
+  },
+  {
+    id = "meow-tests",
+    name = "meow 单元测试",
+    entry = "nvim -l scripts/test-meow.lua",
+    language = "system",
+    pass_filenames = false,
+    always_run = true,
+    stages = ["pre-push"]
+  },
+  {
+    id = "lockfile",
+    name = "锁与 spec 一致性",
+    entry = "nvim -l scripts/verify-lockfile.lua",
+    language = "system",
+    pass_filenames = false,
+    always_run = true,
+    stages = ["pre-push"]
+  }
+]

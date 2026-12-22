@@ -18,7 +18,7 @@
 
 ## 验证命令
 
-仓库根执行，命令串与 `.pre-commit-config.yaml`、`.github/workflows/ci.yml` 同源：
+仓库根执行，命令串与 `prek.toml`、`.github/workflows/ci.yml` 同源：
 
 ```bash
 stylua --check .                    # 格式（工具安装见 README“本地检查”节）
