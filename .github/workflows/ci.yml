@@ -24,15 +24,15 @@ jobs:
           unzip -qo /tmp/selene.zip -d "$HOME/.local/bin"
           chmod +x "$HOME/.local/bin/selene"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Install pre-commit
+      - name: Install prek
         run: |
-          if ! command -v pre-commit >/dev/null 2>&1; then
-            python3 -m pip install --user --break-system-packages pre-commit
+          if ! command -v prek >/dev/null 2>&1; then
+            python3 -m pip install --user --break-system-packages prek==0.6.2
           fi
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          pre-commit --version
-      - name: pre-commit run --all-files（与本地钩子同源）
-        run: pre-commit run --all-files
+          prek --version
+      - name: prek run --all-files（与本地钩子同源）
+        run: prek run --all-files
 
   docs:
     runs-on: ubuntu-latest

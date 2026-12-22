@@ -1,7 +1,7 @@
--- 文档与配置的命令串同源校验：权威源为 .pre-commit-config.yaml（lint 命令）与
+-- 文档与配置的命令串同源校验：权威源为 prek.toml（lint 命令）与
 -- .github/workflows/ci.yml（行为脚本），README 与 AGENTS 必须包含同一串。
 -- 用法：nvim -l scripts/check-docs-sync.lua
--- 比对前折叠全部空白，避免 YAML 折行与 Markdown 对齐空格造成假差异。
+-- 比对前折叠全部空白，避免配置折行与 Markdown 对齐空格造成假差异。
 local script = debug.getinfo(1, "S").source:sub(2)
 local root = vim.fs.dirname(vim.fs.dirname(script))
 
@@ -17,7 +17,7 @@ end
 local files = {
   readme = read("README.md"),
   agents = read("AGENTS.md"),
-  hooks = read(".pre-commit-config.yaml"),
+  hooks = read("prek.toml"),
   ci = read(".github/workflows/ci.yml"),
 }
 
@@ -26,7 +26,7 @@ local checks = {
   { source = "hooks", target = "agents", needle = "selene lua init.lua plugin scripts" },
   { source = "ci", target = "agents", needle = "scripts/verify-lockfile.lua" },
   { source = "ci", target = "agents", needle = "scripts/strong-smoke.lua" },
-  { source = "ci", target = "readme", needle = "pre-commit run --all-files" },
+  { source = "ci", target = "readme", needle = "prek run --all-files" },
 }
 
 local bad = {}
